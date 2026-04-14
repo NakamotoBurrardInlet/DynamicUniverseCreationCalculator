@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omniversal Synthesis Engine | Grand Unified Calculator</title>
+    <style>
+        :root {
+            --bg-deep: #050508;
+            --panel-bg: rgba(10, 15, 25, 0.75);
+            --border-neon: #00f3ff;
+            --accent-quantum: #bc13fe;
+            --accent-thermo: #ff4500;
+            --accent-gravity: #00ff88;
+            --text-main: #e0e6ed;
+            --text-dim: #7a8b99;
+            --widget-bg: #111827;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Consolas', 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(188, 19, 254, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.05), transparent 25%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 10px 0 30px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            letter-spacing: 4px;
+            margin: 0;
+            background: linear-gradient(90deg, var(--border-neon), var(--accent-quantum), var(--accent-gravity));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 0.9em;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.2fr;
+            gap: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(15px);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 5px 15px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 25px rgba(0, 243, 255, 0.1);
+        }
+
+        .panel-header {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--text-dim);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .header-quantum { color: var(--accent-quantum); }
+        .header-gravity { color: var(--accent-gravity); }
+        .header-thermo { color: var(--accent-thermo); }
+        .header-output { color: var(--border-neon); }
+
+        /* Complex Widgets */
+        .widget-group {
+            margin-bottom: 25px;
+            background: var(--widget-bg);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #333;
+        }
+
+        .widget-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85em;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .widget-label span.val-display {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        input[type=range] {
+            width: 100%;
+            -webkit-appearance: none;
+            background: transparent;
+            margin: 10px 0;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: var(--text-main);
+            margin-top: -6px;
+            cursor: pointer;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        input[type=number], select {
+            width: 100%;
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--border-neon);
+            padding: 8px;
+            font-family: inherit;
+            border-radius: 4px;
+            margin-top: 5px;
+        }
+
+        .explainer {
+            font-size: 0.75em;
+            color: #556;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        /* Telemetry Outputs */
+        .telemetry-row {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 6px;
+            border-left: 2px solid #555;
+        }
+
+        .telemetry-row.critical { border-left-color: var(--accent-thermo); }
+        .telemetry-row.stable { border-left-color: var(--accent-gravity); }
+        .telemetry-row.unknown { border-left-color: var(--accent-quantum); }
+
+        .tel-title {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .tel-value {
+            font-size: 1.3em;
+            color: #fff;
+            text-shadow: 0 0 8px rgba(255,255,255,0.3);
+            word-break: break-all;
+        }
+
+        .tel-desc {
+            font-size: 0.7em;
+            color: #4a5a6a;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 800px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Omniversal Synthesis Engine</h1>
+        <div class="subtitle">Multi-Dimensional Calculator of Cosmic Evolution, Chemistry, & Gravitational Calculus</div>
+    </header>
+
+    <div class="dashboard-grid">
+        
+        <div class="panel">
+            <div class="panel-header header-gravity">
+                <span>1. Gravitational & Mass Origins</span>
+                <span>[G-FIELD]</span>
+            </div>
+
+            <div class="widget-group" style="border-left-color: var(--accent-gravity);">
+                <div class="widget-label">
+                    <span>Baryonic Matter (Seed Mass)</span>
+                    <span class="val-display" id="val_mass">1.00e+30 kg</span>
+                </div>
+                <input type="range" id="inp_mass" min="1" max="60" value="30" step="0.1" oninput="computeUniverse()">
+                <div class="explainer">Logarithmic scale determining the foundational physical substance.</div>
+            </div>
+
+            <div class="widget-group" style="border-left-color: var(--accent-quantum);">
+                <div class="widget-label">
+                    <span>Dark Matter Multiplier (The Unknown)</span>
+                    <span class="val-display" id="val_dm">5.50x</span>
+                </div>
+                <input type="range" id="inp_dm" min="0" max="20" value="5.5" step="0.1" oninput="computeUniverse()">
+                <div class="explainer">Invisible mass dictating galactic binding and total gravitational pull.</div>
+            </div>
+
+            <div class="widget-group">
+                <div class="widget-label">
+                    <span>Dimensional Framework</span>
+                </div>
+                <select id="inp_dims" onchange="computeUniverse()">
+                    <option value="3">3D (Standard Space)</option>
+                    <option value="4">4D (Spacetime Continuum)</option>
+                    <option value="11">11D (M-Theory / String Framework)</option>
+                </select>
+                <div class="explainer">Changes the calculus of cubic horizontal expansion into hyperspace volume.</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header header-thermo">
+                <span>2. Chemistry, Pressure & Expansion</span>
+                <span>[T-FIELD]</span>
+            </div>
+
+            <div class="widget-group" style="border-left-color: var(--accent-thermo);">
+                <div class="widget-label">
+                    <span>Cosmic Radius (Distance from Origin)</span>
+                    <span class="val-display" id="val_radius">1.00e+15 m</span>
+                </div>
+                <input type="range" id="inp_radius" min="5" max="30" value="15" step="0.1" oninput="computeUniverse()">
+                <div class="explainer">Horizontally fixed expansion radius; drives the cubic volume computation.</div>
+            </div>
+
+            <div class="widget-group" style="border-left-color: var(--accent-thermo);">
+                <div class="widget-label">
+                    <span>Thermal Energy (Temperature)</span>
+                    <span class="val-display" id="val_temp">2.73 K</span>
+                </div>
+                <input type="range" id="inp_temp" min="0" max="32" value="0.436" step="0.1" oninput="computeUniverse()">
+                <div class="explainer">Background radiation temperature mapping combustion and molecular kinetics.</div>
+            </div>
+
+            <div class="widget-group" style="border-left-color: var(--border-neon);">
+                <div class="widget-label">
+                    <span>Expansion Velocity (Hubble Flow)</span>
+                    <span class="val-display" id="val_vel">70.0 km/s/Mpc</span>
+                </div>
+                <input type="range" id="inp_vel" min="0" max="300" value="70" step="1" oninput="computeUniverse()">
+                <div class="explainer">The rate of spatial stretching, impacting frequency (redshift) and algebra of growth.</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header header-output">
+                <span>3. Omniversal Telemetry & Outcomes</span>
+                <span>[RESULTS]</span>
+            </div>
+
+            <div class="telemetry-row stable">
+                <div class="tel-title">Total Mass-Energy Equivalence (E = mc²)</div>
+                <div class="tel-value" id="out_energy">0.0000e+00 J</div>
+                <div class="tel-desc">The absolute algebraic potential of all matter and dark matter combined.</div>
+            </div>
+
+            <div class="telemetry-row unknown">
+                <div class="tel-title">Dimensional Hyperspace Volume (V)</div>
+                <div class="tel-value" id="out_volume">0.0000e+00 m³</div>
+                <div class="tel-desc">Calculus integral of expanding space based on selected D-Framework.</div>
+            </div>
+
+            <div class="telemetry-row critical">
+                <div class="tel-title">Internal Combustion & Pressure (P)</div>
+                <div class="tel-value" id="out_pressure">0.0000e+00 Pa</div>
+                <div class="tel-desc">Thermodynamic force exerted outward by chemical/thermal energy.</div>
+            </div>
+
+            <div class="telemetry-row stable">
+                <div class="tel-title">Schwarzschild Singularity Threshold</div>
+                <div class="tel-value" id="out_blackhole">0.0000e+00 m</div>
+                <div class="tel-desc">If the universe compresses below this radius, it collapses into a black hole.</div>
+            </div>
+
+            <div class="telemetry-row unknown">
+                <div class="tel-title">Base Quantum Frequency (f = E/h)</div>
+                <div class="tel-value" id="out_freq">0.0000e+00 Hz</div>
+                <div class="tel-desc">The resonant vibration of the entire system's energetic state.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Universal Mathematical Constants
+        const C = 299792458; // Speed of light (m/s)
+        const G = 6.67430e-11; // Gravitational constant
+        const H_PLANCK = 6.626e-34; // Planck constant
+        const K_BOLTZMANN = 1.380649e-23; // Boltzmann constant
+
+        // Utility: Format scientific numbers cleanly
+        function sci(num) {
+            if (num === Infinity) return "INFINITE";
+            if (num === 0) return "0.0000e+00";
+            return num.toExponential(4).replace('e+', 'e+').replace('e-', 'e-');
+        }
+
+        // The Core Synthesis Engine
+        function computeUniverse() {
+            // 1. Fetch & Transform Interactive Inputs (Algebraic mapping from sliders)
+            const massExp = parseFloat(document.getElementById('inp_mass').value);
+            const baseMass = Math.pow(10, massExp); // Convert slider log scale to real mass
+            
+            const dmRatio = parseFloat(document.getElementById('inp_dm').value);
+            const dimensions = parseInt(document.getElementById('inp_dims').value);
+            
+            const radiusExp = parseFloat(document.getElementById('inp_radius').value);
+            const radius = Math.pow(10, radiusExp);
+            
+            const tempExp = parseFloat(document.getElementById('inp_temp').value);
+            const temperature = Math.pow(10, tempExp); // Temperature from 1K to billions of K
+            
+            const hubbleFlow = parseFloat(document.getElementById('inp_vel').value);
+
+            // Update Input Displays
+            document.getElementById('val_mass').innerText = sci(baseMass) + " kg";
+            document.getElementById('val_dm').innerText = dmRatio.toFixed(2) + "x";
+            document.getElementById('val_radius').innerText = sci(radius) + " m";
+            document.getElementById('val_temp').innerText = sci(temperature) + " K";
+            document.getElementById('val_vel').innerText = hubbleFlow.toFixed(1) + " km/s/Mpc";
+
+            // 2. Perform Formulated Experimental Calculus & Physics
+
+            // Total Mass including "Unknown" Dark Matter
+            const totalMass = baseMass + (baseMass * dmRatio);
+
+            // Total Energy (Relativity)
+            const totalEnergy = totalMass * Math.pow(C, 2);
+
+            // Volume Calculation (Calculus of expanding dimensions)
+            let volume = 0;
+            if (dimensions === 3) {
+                // 3D Sphere: 4/3 * pi * r^3
+                volume = (4/3) * Math.PI * Math.pow(radius, 3);
+            } else if (dimensions === 4) {
+                // 4D Hypersphere Volume: 1/2 * pi^2 * r^4
+                volume = 0.5 * Math.pow(Math.PI, 2) * Math.pow(radius, 4);
+            } else if (dimensions === 11) {
+                // M-Theory approximation (massively exponentially scaled)
+                volume = (Math.pow(Math.PI, 5) / 120) * Math.pow(radius, 11);
+            }
+
+            // Internal Pressure & Combustion Force (Ideal Gas simplified for macro-scale)
+            // Assuming 1 mole of particles per 1e24 kg for mathematical scaling
+            const moles = totalMass / 1e24;
+            // P = nRT/V. If volume is tiny, pressure is massive (Big Bang conditions)
+            const pressure = volume > 0 ? (moles * 8.314 * temperature) / volume : Infinity;
+
+            // Gravitational Singularity (Schwarzschild)
+            const singularityRadius = (2 * G * totalMass) / Math.pow(C, 2);
+
+            // Quantum Frequency (Bridging macro to micro: E = hf)
+            const frequency = totalEnergy / H_PLANCK;
+
+            // 3. Render Picture-Perfect Compounding Outputs
+            document.getElementById('out_energy').innerText = sci(totalEnergy) + " J";
+            document.getElementById('out_volume').innerText = sci(volume) + (dimensions===3 ? " m³" : ` m^${dimensions}`);
+            document.getElementById('out_pressure').innerText = sci(pressure) + " Pa";
+            document.getElementById('out_blackhole').innerText = sci(singularityRadius) + " m";
+            document.getElementById('out_freq').innerText = sci(frequency) + " Hz";
+
+            // Dynamic Styling based on state (Visual feedback on physics)
+            const pressureRow = document.getElementById('out_pressure').parentElement;
+            if (pressure > 1e20) {
+                pressureRow.style.borderLeftColor = "#ff0000"; // Critical mass / Big Bang state
+            } else {
+                pressureRow.style.borderLeftColor = "var(--accent-thermo)";
+            }
+        }
+
+        // Initialize on load
+        window.onload = computeUniverse;
+    </script>
+</body>
+</html>
+
